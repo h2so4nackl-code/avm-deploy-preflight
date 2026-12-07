@@ -1,0 +1,31 @@
+{
+  "profile_sha256": "624bf6badeb1559bebdc50b11cadac4c8aa7cc8636521ffa26276e0759bad4db",
+  "reason": "WASM exceeds the pinned local cap or user policy",
+  "runtime_commit": "11451d4a83c8dcf6731010b63157872a2f82c366",
+  "scope": "SDK 0.6.8 local stand only; no live deployment, Mainnet price, or network readiness claim",
+  "sdk_commit": "072352bac1c682505625d60ed6b92ce6618db63c",
+  "shell_note": "Receipt totals are raw SHELL values from this fixture, not FUEL or a cost estimate.",
+  "static": {
+    "artifacts": {
+      "contract.acab": {
+        "bytes": 866,
+        "sha256": "768a902062ab2d10efc93eba451bf001e47050f92104781e109c64c52d2dfa85"
+      },
+      "contract.descriptor": {
+        "bytes": 70,
+        "sha256": "8ff8b7fc4fe967a1d0d645dd6f5bbe64463e1ac6f16e699129e737efcedc476a"
+      },
+      "contract.wasm": {
+        "bytes": 41622,
+        "sha256": "88a9bf03f606edc437f67140ec00f900d75e98880177489231aec4f5325690df"
+      }
+    },
+    "deploy_body_cap_bytes": 3145728,
+    "deploy_body_lower_bound_without_metadata_or_init_bytes": 41910,
+    "policy_wasm_cap_bytes": 40000,
+    "wasm_cap_bytes": 3145440,
+    "wasm_headroom_bytes": -1622
+  },
+  "status": "FAIL",
+  "steps": []
+}

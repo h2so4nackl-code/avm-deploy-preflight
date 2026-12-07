@@ -1,0 +1,75 @@
+{
+  "profile_sha256": "624bf6badeb1559bebdc50b11cadac4c8aa7cc8636521ffa26276e0759bad4db",
+  "replay_passed": true,
+  "runtime_commit": "11451d4a83c8dcf6731010b63157872a2f82c366",
+  "runtime_config_hash": "5f57291650a770f8e8b42fea389c493eedca1a0f1be2272f3be08d3804bfb72b",
+  "scope": "SDK 0.6.8 local stand only; no live deployment, Mainnet price, or network readiness claim",
+  "sdk_commit": "072352bac1c682505625d60ed6b92ce6618db63c",
+  "shell_note": "Receipt totals are raw SHELL values from this fixture, not FUEL or a cost estimate.",
+  "stand_config": {
+    "fuel_per_shell": 1000000,
+    "max_account_data_bytes": 4194304,
+    "max_account_patch_bytes": 262144,
+    "max_account_patch_ranges": 512,
+    "max_body_size": 65536,
+    "max_bucket_execution_fuel": 2063743910,
+    "max_full_replace_account_bytes": 65536,
+    "max_input_bytes": 1048576,
+    "max_message_execution_fuel": 1031871955,
+    "max_message_output_bytes": 1048576,
+    "scope": "local development stand; not a mainnet configuration",
+    "storage_price_per_byte_second": "1",
+    "storage_unfreeze_requires_full_due_payment": true,
+    "storage_unpaid_tx_freeze_threshold": 3
+  },
+  "static": {
+    "artifacts": {
+      "contract.acab": {
+        "bytes": 866,
+        "sha256": "768a902062ab2d10efc93eba451bf001e47050f92104781e109c64c52d2dfa85"
+      },
+      "contract.descriptor": {
+        "bytes": 70,
+        "sha256": "8ff8b7fc4fe967a1d0d645dd6f5bbe64463e1ac6f16e699129e737efcedc476a"
+      },
+      "contract.wasm": {
+        "bytes": 41622,
+        "sha256": "88a9bf03f606edc437f67140ec00f900d75e98880177489231aec4f5325690df"
+      }
+    },
+    "deploy_body_cap_bytes": 3145728,
+    "deploy_body_lower_bound_without_metadata_or_init_bytes": 41910,
+    "policy_wasm_cap_bytes": 3145440,
+    "wasm_cap_bytes": 3145440,
+    "wasm_headroom_bytes": 3103818
+  },
+  "status": "PASS",
+  "steps": [
+    {
+      "charged_shells_raw": 12011,
+      "code_hash": "23600e04b5df0e4c5e6ff10259b63b6c543743577f0c36b34550748c51e7b40c",
+      "cumulative_fee_shells_raw": 12011,
+      "entrypoint": "init",
+      "fuel_budget": 1031871955,
+      "fuel_used": 21772,
+      "name": "deploy",
+      "reserve_raw": 10000,
+      "result": "ok",
+      "vm_status": 0
+    },
+    {
+      "charged_shells_raw": 100911,
+      "code_hash": "23600e04b5df0e4c5e6ff10259b63b6c543743577f0c36b34550748c51e7b40c",
+      "cumulative_fee_shells_raw": 112922,
+      "entrypoint": "process_message",
+      "fuel_budget": 1031871955,
+      "fuel_used": 20240,
+      "name": "wallet.receive",
+      "policy_max_fuel": 1000000,
+      "reserve_raw": 100000,
+      "result": "ok",
+      "vm_status": 0
+    }
+  ],
+  "synthetic_funding_raw": 10000000
+}

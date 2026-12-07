@@ -1,0 +1,6 @@
+{
+  "init": null,
+  "fund_shells_raw": "10000000",
+  "deploy_reserve_raw": "10000",
+  "calls": [{"method":"wallet.receive","args":null,"reserve_raw":"100000","max_fuel":1000000}]
+}
