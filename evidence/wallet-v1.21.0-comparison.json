@@ -1,0 +1,31 @@
+{
+  "breaches": [],
+  "changed_artifacts": [],
+  "comparison_only": true,
+  "max_fuel_increase_bps": 0,
+  "max_wasm_growth_bytes": 0,
+  "scenario_sha256": "6dc692c9d001fe4dc1f15dd45376709712bff86f62fa342f06ed01b892617d26",
+  "schema": 1,
+  "scope": "SDK 0.6.8 local stand only; no live deployment, Mainnet price, or network readiness claim",
+  "status": "PASS",
+  "steps": [
+    {
+      "baseline_fuel": 21772,
+      "candidate_fuel": 21772,
+      "delta_fuel": 0,
+      "name": "deploy",
+      "step": 1,
+      "within_growth_policy": true
+    },
+    {
+      "baseline_fuel": 20240,
+      "candidate_fuel": 20240,
+      "delta_fuel": 0,
+      "name": "wallet.receive",
+      "step": 2,
+      "within_growth_policy": true
+    }
+  ],
+  "trusted_report_provenance_verified": false,
+  "wasm_delta_bytes": 0
+}

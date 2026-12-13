@@ -1,4 +1,4 @@
-# AVM Deploy Preflight v0.1.0
+# AVM Deploy Preflight v1.21.0
 
 A Python 3.10+ CLI that checks an AVM contract artifact triple and runs a
 successful-path test deployment and owner calls on a fresh SDK 0.6.8 local
@@ -37,3 +37,33 @@ payment or cross-DApp scenario. The two failure-policy controls reuse the
 same wallet fixture with an intentionally smaller explicit limit.
 
     python3 -m unittest discover -s tests -v
+
+## Check for a resource regression (v1.21.0)
+
+Save baseline and candidate JSON from two fresh local-stand runs using
+the same scenario, then run:
+
+    python3 preflight.py --compare-reports baseline.json candidate.json \
+      --max-fuel-increase-bps 500 --max-wasm-growth-bytes 1024
+
+This is an offline comparison and does not invoke the SDK. It requires two
+PASS reports with successful local replay and matching scenario fingerprints,
+pinned SDK/profile, funding, stand config, and step budgets and policies.
+Older reports that do not contain the new comparison fields must be
+recaptured. Exit 2 means the evidence cannot establish a comparison, not
+that a regression was measured.
+
+The default allowable FUEL increase is zero. In the example above 500
+basis points permits 5% growth per step; comparison uses exact integers.
+A zero-FUEL baseline permits no relative growth. WASM growth is reported
+even without an optional WASM threshold. Charged SHELL is not compared by
+this policy. Report files are data: the comparator checks compatibility
+and consistency but does not authenticate where they came from. A PASS
+is local-only and does not establish network deployment readiness.
+
+The bundled [wallet run](evidence/wallet-v1.21.0-local.json) and
+[comparison](evidence/wallet-v1.21.0-comparison.json) record two fresh SDK
+0.6.8 local runs using byte-identical wallet builds from separate project
+checkouts. The reports were byte-identical, with 21,772 FUEL at deploy
+and 20,240 at `wallet.receive`. This is a repeatability check, not a
+claim about a different build or SDK.

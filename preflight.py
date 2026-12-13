@@ -10,6 +10,10 @@ import subprocess
 import sys
 import tempfile
 
+from preflight_compare import MAX_BPS, compare, fingerprint, read_report
+
+VERSION = "1.21.0"
+
 SDK_COMMIT = "072352bac1c682505625d60ed6b92ce6618db63c"
 RUNTIME_COMMIT = "11451d4a83c8dcf6731010b63157872a2f82c366"
 PROFILE_SHA256 = "624bf6badeb1559bebdc50b11cadac4c8aa7cc8636521ffa26276e0759bad4db"
@@ -183,6 +187,7 @@ def evaluate(root, sdk, doc, wasm_limit):
     static = inspect_artifacts(root, wasm_limit)
     report = {"scope": SCOPE, "sdk_commit": SDK_COMMIT, "runtime_commit": RUNTIME_COMMIT,
               "profile_sha256": sha(profile), "static": static, "steps": [],
+              "scenario_sha256": fingerprint(doc), "scenario_step_count": 1 + len(doc["calls"]),
               "shell_note": "Receipt totals are raw SHELL values from this fixture, not FUEL or a cost estimate."}
     if static["wasm_headroom_bytes"] < 0:
         return {**report, "status": "FAIL", "reason": "WASM exceeds the pinned local cap or user policy"}
@@ -241,18 +246,44 @@ def evaluate(root, sdk, doc, wasm_limit):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sdk", type=Path, required=True)
-    parser.add_argument("--artifacts", type=Path, required=True)
-    parser.add_argument("--scenario", type=Path, required=True)
-    parser.add_argument("--max-wasm-bytes", type=int, default=MAX_CODE)
+    parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
+    parser.add_argument("--sdk", type=Path)
+    parser.add_argument("--artifacts", type=Path)
+    parser.add_argument("--scenario", type=Path)
+    parser.add_argument("--max-wasm-bytes", type=int)
+    parser.add_argument("--compare-reports", type=Path, nargs=2, metavar=("BASELINE", "CANDIDATE"))
+    parser.add_argument("--max-fuel-increase-bps", type=int, help="offline comparison only; default zero")
+    parser.add_argument("--max-wasm-growth-bytes", type=int, help="optional offline WASM growth limit")
     args = parser.parse_args()
+    if args.compare_reports:
+        if any(v is not None for v in (args.sdk, args.artifacts, args.scenario, args.max_wasm_bytes)):
+            parser.error("--compare-reports cannot start an SDK run")
+    else:
+        if not (args.sdk and args.artifacts and args.scenario):
+            parser.error("--sdk, --artifacts and --scenario are required without --compare-reports")
+        if args.max_fuel_increase_bps is not None or args.max_wasm_growth_bytes is not None:
+            parser.error("comparison limits require --compare-reports")
     try:
-        require(1 <= args.max_wasm_bytes <= MAX_CODE, "invalid WASM limit")
-        with args.scenario.open("rb") as f:
-            raw = f.read(256 * 1024 + 1)
-        result = evaluate(args.artifacts.resolve(), args.sdk.resolve(), scenario(raw), args.max_wasm_bytes)
-    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
+        if args.compare_reports:
+            identity = {"scope": SCOPE, "sdk_commit": SDK_COMMIT, "runtime_commit": RUNTIME_COMMIT,
+                        "profile_sha256": PROFILE_SHA256}
+            bps = uint(0 if args.max_fuel_increase_bps is None else args.max_fuel_increase_bps,
+                       "FUEL increase basis points", MAX_BPS)
+            growth = args.max_wasm_growth_bytes
+            if growth is not None:
+                uint(growth,"WASM growth limit",MAX_CODE)
+            baseline, candidate = [read_report(p, parse_json, require) for p in args.compare_reports]
+            result = compare(baseline, candidate, identity, bps, growth, require)
+        else:
+            cap = MAX_CODE if args.max_wasm_bytes is None else args.max_wasm_bytes
+            require(1 <= cap <= MAX_CODE, "invalid WASM limit")
+            with args.scenario.open("rb") as f:
+                raw = f.read(256 * 1024 + 1)
+            result = evaluate(args.artifacts.resolve(), args.sdk.resolve(), scenario(raw), cap)
+    except (ValueError, KeyError, TypeError, OSError, RecursionError, subprocess.SubprocessError) as exc:
         result = {"scope": SCOPE, "status": "INCONCLUSIVE", "reason": str(exc)}
+        if args.compare_reports:
+            result["comparison_only"] = True
     print(json.dumps(result, indent=2, sort_keys=True))
     return {"PASS": 0, "FAIL": 1, "INCONCLUSIVE": 2}[result["status"]]
 
