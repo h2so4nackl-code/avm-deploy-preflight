@@ -96,3 +96,52 @@ def compare(before, after, identity, bps, wasm_growth, need):
             "max_wasm_growth_bytes":wasm_growth,"wasm_delta_bytes":wasm,
             "changed_artifacts":sorted(k for k in ARTIFACTS if left[k]["sha256"] != right[k]["sha256"]),
             "steps":rows,"breaches":breaches}
+
+
+def compare_suite(manifest, parse, identity, bps, wasm_growth, need):
+    """A trusted manifest enumerates the distinct scenarios required for a suite."""
+    manifest = manifest.resolve(strict=True)
+    doc = read_report(manifest, parse, need)
+    need(set(doc) == {"schema", "comparisons"} and type(doc["schema"]) is int
+         and doc["schema"] == 1, "invalid suite manifest schema")
+    items = doc["comparisons"]
+    need(type(items) is list and 1 <= len(items) <= 16, "suite must contain 1 to 16 comparisons")
+    names, fingerprints, results = set(), set(), []
+    for row in items:
+        need(type(row) is dict and set(row) == {"name", "scenario_sha256", "baseline", "candidate"},
+             "invalid suite comparison fields")
+        name, expected = row["name"], row["scenario_sha256"]
+        need(type(name) is str and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}", name)
+             and name not in names, "suite names must be distinct safe labels")
+        need(type(expected) is str and re.fullmatch(r"[a-f0-9]{64}", expected)
+             and expected not in fingerprints, "suite scenario fingerprints must be valid and distinct")
+        names.add(name)
+        fingerprints.add(expected)
+    def report_path(value):
+        need(type(value) is str and 0 < len(value) <= 240 and chr(0) not in value, "invalid report path")
+        from pathlib import Path
+        relative = Path(value)
+        need(not relative.is_absolute() and ".." not in relative.parts, "report must be manifest-relative")
+        target = (manifest.parent / relative).resolve(strict=True)
+        need(target.is_relative_to(manifest.parent), "report escapes the manifest directory")
+        return target
+    for row in items:
+        name, expected = row["name"], row["scenario_sha256"]
+        try:
+            paths = [report_path(row[role]) for role in ("baseline", "candidate")]
+            need(not paths[0].samefile(paths[1]), "baseline and candidate must be distinct files")
+            before, after = [read_report(path, parse, need) for path in paths]
+            need(before.get("scenario_sha256") == expected == after.get("scenario_sha256"),
+                 "reports do not match the pinned scenario fingerprint")
+            result = compare(before, after, identity, bps, wasm_growth, need)
+        except (ValueError, KeyError, TypeError, OSError, RecursionError, RuntimeError) as exc:
+            detail = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
+            result = {"status": "INCONCLUSIVE", "reason": detail[:300]}
+        results.append({"name": name, "scenario_sha256": expected, "result": result})
+    counts = {state: sum(row["result"]["status"] == state for row in results)
+              for state in ("PASS", "FAIL", "INCONCLUSIVE")}
+    return {"format": "avm-deploy-preflight/suite-v1", "comparison_only": True,
+            "trusted_report_provenance_verified": False, "scope": identity["scope"],
+            "status": "FAIL" if counts["FAIL"] else "INCONCLUSIVE" if counts["INCONCLUSIVE"] else "PASS",
+            "max_fuel_increase_bps": bps, "max_wasm_growth_bytes": wasm_growth,
+            "counts": counts, "comparisons": results}

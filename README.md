@@ -1,4 +1,4 @@
-# AVM Deploy Preflight v1.21.0
+# AVM Deploy Preflight v3.0.0
 
 A Python 3.10+ CLI that checks an AVM contract artifact triple and runs a
 successful-path test deployment and owner calls on a fresh SDK 0.6.8 local
@@ -67,3 +67,33 @@ The bundled [wallet run](evidence/wallet-v1.21.0-local.json) and
 checkouts. The reports were byte-identical, with 21,772 FUEL at deploy
 and 20,240 at `wallet.receive`. This is a repeatability check, not a
 claim about a different build or SDK.
+
+## Gate a suite of scenarios offline
+
+Run `python3 preflight.py --compare-suite evidence-suite/suite.json` with
+a reviewed JSON manifest such as:
+
+```json
+{
+  "schema": 1,
+  "comparisons": [
+    {
+      "name": "wallet",
+      "scenario_sha256": "6dc692c9d001fe4dc1f15dd45376709712bff86f62fa342f06ed01b892617d26",
+      "baseline": "wallet-before.json",
+      "candidate": "wallet-after.json"
+    }
+  ]
+}
+```
+
+Include 1–16 distinct scenario fingerprints, pinned in a manifest you trust.
+Copy the independent baseline and candidate reports next to the manifest,
+or into subdirectories beneath it. The suite rejects an accidental
+comparison of a file against itself, scenario substitutions and paths
+outside the manifest directory. The same optional FUEL and WASM flags apply
+to every pair. Every scenario gets its own result, even if another one's
+evidence is incomplete. Exit 1 means a measured regression in at least
+one comparable pair. Otherwise, exit 2 means missing or incompatible
+evidence, and exit 0 means every named pair passes. This authenticates
+neither the manifest nor the saved local reports and does not qualify network deployment.

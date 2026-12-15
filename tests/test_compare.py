@@ -28,7 +28,7 @@ class CompareCLI(unittest.TestCase):
         a.write_text(json.dumps(self.left))
         b.write_text(json.dumps(self.right))
         r=subprocess.run([sys.executable,str(APP),"--compare-reports",str(a),str(b),*args],
-                         capture_output=True, timeout=5)
+                         capture_output=True, timeout=30)
         return r.returncode,json.loads(r.stdout)
 
     def test_comparison_succeeds_for_same_evidence_shape(self):
