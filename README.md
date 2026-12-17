@@ -1,4 +1,4 @@
-# AVM Deploy Preflight v3.0.0
+# AVM Deploy Preflight v5.0.0
 
 A Python 3.10+ CLI that checks an AVM contract artifact triple and runs a
 successful-path test deployment and owner calls on a fresh SDK 0.6.8 local
@@ -97,3 +97,7 @@ evidence is incomplete. Exit 1 means a measured regression in at least
 one comparable pair. Otherwise, exit 2 means missing or incompatible
 evidence, and exit 0 means every named pair passes. This authenticates
 neither the manifest nor the saved local reports and does not qualify network deployment.
+
+### Offline review safeguards
+
+Comparison results include canonical SHA-256 fingerprints of both compared reports. Whitespace changes do not affect them; changed evidence does. These fingerprints identify the inputs, but do not authenticate their provenance.

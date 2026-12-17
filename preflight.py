@@ -12,7 +12,7 @@ import tempfile
 
 from preflight_compare import MAX_BPS, compare, compare_suite, fingerprint, read_report
 
-VERSION = "3.0.0"
+VERSION = "5.0.0"
 
 SDK_COMMIT = "072352bac1c682505625d60ed6b92ce6618db63c"
 RUNTIME_COMMIT = "11451d4a83c8dcf6731010b63157872a2f82c366"

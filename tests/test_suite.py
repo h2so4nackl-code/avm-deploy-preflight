@@ -43,6 +43,20 @@ class SuiteCLI(unittest.TestCase):
         self.assertEqual([x["name"] for x in result["comparisons"]], ["wallet", "second"])
         self.assertFalse(result["trusted_report_provenance_verified"])
 
+    def test_report_fingerprints_bind_input_content_not_json_spacing(self):
+        _, old = self.cli()
+        old_pair = old["comparisons"][0]["result"]
+        self.assertEqual(old_pair["baseline_canonical_sha256"], old_pair["candidate_canonical_sha256"])
+        path = self.root / "wallet-after.json"
+        data = json.loads(path.read_text())
+        path.write_text(json.dumps(data, indent=3))
+        self.assertEqual(self.cli()[1]["comparisons"][0]["result"], old_pair)
+        data["steps"][1]["fuel_used"] += 1
+        path.write_text(json.dumps(data))
+        new_pair = self.cli()[1]["comparisons"][0]["result"]
+        self.assertEqual(new_pair["baseline_canonical_sha256"], old_pair["baseline_canonical_sha256"])
+        self.assertNotEqual(new_pair["candidate_canonical_sha256"], old_pair["candidate_canonical_sha256"])
+
     def test_failure_is_not_hidden_by_missing_evidence(self):
         data = copy.deepcopy(self.report)
         data["steps"][1]["fuel_used"] += 1

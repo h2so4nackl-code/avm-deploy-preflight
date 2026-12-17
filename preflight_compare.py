@@ -93,6 +93,7 @@ def compare(before, after, identity, bps, wasm_growth, need):
     return {"schema":1,"comparison_only":True,"status":"FAIL" if breaches else "PASS",
             "scope":identity["scope"],"trusted_report_provenance_verified":False,
             "scenario_sha256":before["scenario_sha256"],"max_fuel_increase_bps":bps,
+            "baseline_canonical_sha256":fingerprint(before),"candidate_canonical_sha256":fingerprint(after),
             "max_wasm_growth_bytes":wasm_growth,"wasm_delta_bytes":wasm,
             "changed_artifacts":sorted(k for k in ARTIFACTS if left[k]["sha256"] != right[k]["sha256"]),
             "steps":rows,"breaches":breaches}
